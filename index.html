@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verdant Atelier AI Commerce</title>
+  <style>
+    :root{--bg:#0f1115;--card:#161a22;--muted:#9ba3b4;--text:#f5f7fb;--line:#252b36}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;background:linear-gradient(180deg,#0f1115,#11161f);color:var(--text)}
+    a{text-decoration:none;color:inherit}
+    .wrap{max-width:1200px;margin:0 auto;padding:24px}
+    .nav{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(15,17,21,.85);backdrop-filter:blur(10px)}
+    .brand{font-weight:800;letter-spacing:.04em}
+    .menu{display:flex;gap:18px;align-items:center}
+    .btn{display:inline-block;padding:12px 18px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#111;font-weight:700}
+    .btn.secondary{background:transparent;color:var(--text)}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;padding:56px 0}
+    .heroCard,.card{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+    .heroText{padding:40px}
+    h1{font-size:56px;line-height:1.05;margin:0 0 16px}
+    p{color:var(--muted);line-height:1.7}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .product{padding:18px}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#222a32;color:#d9e1ec;font-size:12px}
+    .price{font-size:24px;font-weight:800;margin-top:8px}
+    .section{padding:28px 0}
+    .ai{padding:28px}
+    .chat{background:#0f131a;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px}
+    .bubble{padding:12px 14px;border-radius:16px;max-width:75%;margin:8px 0}
+    .user{background:#202633;margin-left:auto}
+    .bot{background:#172020}
+    .footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);margin-top:40px}
+    @media (max-width:900px){.hero,.grid{grid-template-columns:1fr}h1{font-size:40px}.menu{gap:10px;font-size:14px}}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">VERDANT ATELIER</div>
+    <div class="menu">
+      <a href="shop.html">商店</a>
+      <a href="ai-assistant.html">AI 選品助理</a>
+      <a href="cart.html">購物車</a>
+      <a href="admin-preview.html">後台預覽</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <section class="hero">
+      <div class="heroText heroCard">
+        <div class="badge">AI Commerce Demo</div>
+        <h1>像 Shopify 一樣漂亮，<br>但更懂賣貨。</h1>
+        <p>這是一個可部署到 Vercel 的 AI + 電商展示網站。你可以先完整預覽首頁、商店、商品頁、AI 助手、購物車與後台預覽，再決定是否接上真後端。</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px">
+          <a class="btn" href="shop.html">開始逛商店</a>
+          <a class="btn secondary" href="ai-assistant.html">打開 AI 助手</a>
+        </div>
+      </div>
+      <div class="heroCard">
+        <img alt="hero" src="https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=1200&q=80" style="width:100%;height:100%;object-fit:cover;min-height:420px">
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>熱銷商品</h2>
+      <div class="grid">
+        <a class="card product" href="product.html">
+          <span class="badge">熱銷</span>
+          <h3>晨霧系列｜新手入門組</h3>
+          <p>適合第一次入手、好照顧、風格乾淨。</p>
+          <div class="price">NT$ 980</div>
+        </a>
+        <a class="card product" href="product.html">
+          <span class="badge">新品</span>
+          <h3>稀有收藏款｜Mist Form 02</h3>
+          <p>高辨識度外型，收藏導向推薦。</p>
+          <div class="price">NT$ 2,680</div>
+        </a>
+        <a class="card product" href="product.html">
+          <span class="badge">限量</span>
+          <h3>送禮精選｜Verdant Gift Box</h3>
+          <p>適合預算 1000–1500 的質感禮物。</p>
+          <div class="price">NT$ 1,280</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section card ai">
+      <div class="badge">AI 賣貨層</div>
+      <h2>AI 選品助理</h2>
+      <p>用聊天方式快速幫顧客找到最適合的商品，並提供「推薦原因」。</p>
+      <div class="chat">
+        <div class="bubble user">我想找送禮、預算 1000 內、不要太難照顧的。</div>
+        <div class="bubble bot">推薦你「晨霧系列｜新手入門組」。推薦原因：1. 好照顧 2. 視覺乾淨 3. 預算符合。也可以加購禮盒包裝提升質感。</div>
+      </div>
+      <div style="margin-top:16px"><a class="btn" href="ai-assistant.html">查看完整 AI 助手</a></div>
+    </section>
+
+    <div class="footer">Demo pages: /shop · /product · /ai-assistant · /cart · /checkout · /account · /admin-preview</div>
+  </div>
+</body>
+</html>
