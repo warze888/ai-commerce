@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英語冒險王 · 創作關卡</title>
+  <style>
+    :root{--bg:#0f1115;--card:#1e1b3a;--muted:#9ba3b4;--text:#f5f7fb;--line:#3d3580;--accent:#6c63ff;--coral:#ff6b6b;--gold:#ffd700;--green:#4ade80;--orange:#fb923c}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;background:linear-gradient(135deg,#0f1115,#1a1040);min-height:100vh;color:var(--text)}
+    a{text-decoration:none;color:inherit}
+    .nav{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid #252b36;background:rgba(15,17,21,.9);backdrop-filter:blur(10px);position:sticky;top:0;z-index:100}
+    .brand{font-weight:800;font-size:15px}
+    .btn{display:inline-block;padding:10px 22px;border:none;border-radius:999px;font-weight:700;cursor:pointer;font-size:14px;transition:transform .15s,box-shadow .15s;font-family:inherit}
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-outline{background:transparent;color:var(--text);border:1px solid var(--line)}
+    .btn-coral{background:var(--coral);color:#fff}
+    .btn-green{background:var(--green);color:#111}
+    .btn-sm{padding:7px 14px;font-size:13px}
+
+    .wrap{max-width:900px;margin:0 auto;padding:32px 24px}
+    .page-title{font-size:28px;font-weight:800;margin:0 0 6px}
+    .page-sub{color:var(--muted);margin:0 0 32px;font-size:15px}
+
+    /* Two-column layout */
+    .editor-layout{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start}
+
+    /* Form */
+    .form-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
+    .form-section{margin-bottom:24px}
+    .form-section:last-child{margin-bottom:0}
+    .form-label{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;display:block}
+    .form-input{width:100%;background:#0f1115;border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:border-color .2s}
+    .form-input:focus{border-color:var(--accent)}
+    .form-input::placeholder{color:#4a5568}
+    textarea.form-input{resize:vertical;min-height:70px}
+    select.form-input{cursor:pointer}
+
+    /* Mode + Difficulty row */
+    .inline-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+    /* Word pairs */
+    .pairs-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .pairs-list{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+    .pair-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center;background:#151226;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+    .pair-input{background:transparent;border:none;border-bottom:1.5px solid var(--line);color:var(--text);font-size:14px;font-family:inherit;outline:none;padding:4px 2px;width:100%;transition:border-color .2s}
+    .pair-input:focus{border-color:var(--accent)}
+    .pair-input::placeholder{color:#4a5568}
+    .pair-num{font-size:12px;color:var(--muted);font-weight:700;min-width:20px;text-align:center}
+    .del-btn{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:2px 6px;border-radius:6px;transition:color .2s}
+    .del-btn:hover{color:var(--coral)}
+    .pair-label{font-size:11px;color:var(--muted);text-align:center;margin-bottom:4px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;padding:0 12px}
+
+    .add-pair-btn{width:100%;background:rgba(108,99,255,.1);border:2px dashed var(--line);border-radius:12px;padding:12px;color:var(--accent);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
+    .add-pair-btn:hover{background:rgba(108,99,255,.2);border-color:var(--accent)}
+
+    /* Validation */
+    .val-error{color:var(--coral);font-size:13px;margin-top:6px;display:none}
+    .input-error{border-color:var(--coral)!important}
+
+    /* Preview card */
+    .preview-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;position:sticky;top:80px}
+    .preview-title{font-size:16px;font-weight:800;margin:0 0 4px}
+    .preview-meta{font-size:13px;color:var(--muted);margin-bottom:16px}
+    .diff-badge{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;display:inline-block}
+    .diff-1{background:rgba(74,222,128,.15);color:var(--green)}
+    .diff-2{background:rgba(251,146,60,.15);color:var(--orange)}
+    .diff-3{background:rgba(255,107,107,.15);color:var(--coral)}
+    .mode-badge{padding:4px 10px;border-radius:999px;font-size:11px;background:rgba(108,99,255,.15);color:var(--accent);display:inline-block;margin-left:6px}
+    .preview-words{margin-top:14px;max-height:240px;overflow-y:auto}
+    .preview-word{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
+    .preview-word:last-child{border-bottom:none}
+    .preview-en{font-weight:700}
+    .preview-zh{color:var(--muted)}
+    .word-count-badge{background:rgba(255,255,255,.07);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted);display:inline-block;margin-top:12px}
+
+    /* Action bar */
+    .action-bar{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+    /* Share modal */
+    .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center}
+    .modal-bg.open{display:flex}
+    .modal{background:#1e1b3a;border:1px solid var(--line);border-radius:20px;padding:32px;max-width:480px;width:90%;text-align:center}
+    .modal h3{margin:0 0 8px;font-size:20px}
+    .modal p{color:var(--muted);font-size:14px;margin:0 0 20px}
+    .share-url{background:#0f1115;border:1.5px solid var(--line);border-radius:10px;padding:12px;font-size:12px;word-break:break-all;color:var(--muted);margin-bottom:16px;text-align:left;font-family:monospace}
+
+    .toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--green);color:#111;padding:12px 24px;border-radius:999px;font-weight:700;font-size:14px;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none}
+    .toast.show{opacity:1}
+
+    @media(max-width:760px){
+      .editor-layout{grid-template-columns:1fr}
+      .preview-card{position:static}
+      .inline-row{grid-template-columns:1fr}
+      .pair-row{grid-template-columns:1fr 1fr auto;grid-template-rows:auto auto}
+      .pair-label{grid-template-columns:1fr 1fr auto;padding:0 12px}
+    }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <div class="brand">英語冒險王 · 關卡編輯器</div>
+  <div style="display:flex;gap:10px">
+    <a class="btn btn-outline btn-sm" href="game.html">← 返回大廳</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <h1 class="page-title">✏️ 創作你的關卡</h1>
+  <p class="page-sub">輸入單字組合，選擇遊戲模式，就能做出專屬關卡和同學分享！</p>
+
+  <div class="editor-layout">
+    <!-- LEFT: Form -->
+    <div>
+      <div class="form-card">
+        <!-- Basic info -->
+        <div class="form-section">
+          <label class="form-label">關卡名稱 *</label>
+          <input class="form-input" id="f-title" type="text" placeholder="例如：我最喜歡的動物" maxlength="40" oninput="updatePreview()">
+          <div class="val-error" id="err-title">請輸入關卡名稱</div>
+        </div>
+        <div class="form-section">
+          <label class="form-label">關卡說明</label>
+          <textarea class="form-input" id="f-desc" placeholder="描述一下這個關卡的主題或目的（選填）" rows="2" oninput="updatePreview()"></textarea>
+        </div>
+        <div class="form-section">
+          <label class="form-label">你的名字</label>
+          <input class="form-input" id="f-author" type="text" placeholder="例如：小明" maxlength="20" oninput="updatePreview()">
+        </div>
+        <div class="inline-row form-section">
+          <div>
+            <label class="form-label">遊戲模式 *</label>
+            <select class="form-input" id="f-mode" onchange="updatePreview()">
+              <option value="matching">🃏 配對遊戲</option>
+              <option value="spelling">🔡 拼字挑戰</option>
+              <option value="quiz">❓ 選擇題測驗</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">難易度</label>
+            <select class="form-input" id="f-difficulty" onchange="updatePreview()">
+              <option value="1">🟢 簡單</option>
+              <option value="2" selected>🟡 普通</option>
+              <option value="3">🔴 困難</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Word pairs -->
+        <div class="form-section">
+          <div class="pairs-header">
+            <label class="form-label" style="margin:0">單字組合 * <span id="pair-count-label" style="font-size:12px;color:var(--accent)">(0 個)</span></label>
+            <div style="font-size:12px;color:var(--muted)">最少 4 個，最多 20 個</div>
+          </div>
+          <div class="pair-label">
+            <span>英文</span><span>中文</span><span>提示（選填）</span><span></span>
+          </div>
+          <div class="pairs-list" id="pairs-list"></div>
+          <button class="add-pair-btn" id="add-pair-btn" onclick="addPair()">＋ 新增單字</button>
+          <div class="val-error" id="err-pairs">請至少輸入 4 組完整的英文和中文單字</div>
+        </div>
+      </div>
+
+      <!-- Action bar -->
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="saveLevel()">💾 儲存關卡</button>
+        <button class="btn btn-green" id="play-btn" onclick="playLevel()" style="display:none">▶ 開始遊戲</button>
+        <button class="btn btn-outline" id="share-btn" onclick="openShare()" style="display:none">🔗 分享關卡</button>
+        <button class="btn btn-outline" onclick="clearForm()" style="color:var(--coral)">🗑 清除</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: Preview -->
+    <div class="preview-card">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;font-weight:700">預覽</div>
+      <div class="preview-title" id="prev-title">（尚未命名）</div>
+      <div class="preview-meta" id="prev-meta"></div>
+      <div style="margin-top:8px">
+        <span class="diff-badge" id="prev-diff">🟡 普通</span>
+        <span class="mode-badge" id="prev-mode">❓ 選擇題測驗</span>
+      </div>
+      <div class="preview-words" id="prev-words"></div>
+      <div class="word-count-badge" id="prev-count">0 個單字</div>
+    </div>
+  </div>
+</div>
+
+<!-- Share modal -->
+<div class="modal-bg" id="share-modal" onclick="closeShare(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div style="font-size:36px;margin-bottom:12px">🔗</div>
+    <h3>分享你的關卡</h3>
+    <p>把以下連結傳給同學，他們就可以直接玩你的關卡！</p>
+    <div class="share-url" id="share-url-text"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="copyShareUrl()">📋 複製連結</button>
+      <button class="btn btn-outline" onclick="closeShare()">關閉</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MODE_LABEL = {matching:'🃏 配對遊戲',spelling:'🔡 拼字挑戰',quiz:'❓ 選擇題測驗'};
+const DIFF_LABEL = {1:'🟢 簡單',2:'🟡 普通',3:'🔴 困難'};
+const DIFF_CLASS = {1:'diff-1',2:'diff-2',3:'diff-3'};
+
+let pairCount = 0;
+let savedLevelId = null;
+
+function genId(){
+  return 'usr-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ─── Pair management ────────────────────────────────────────────────────────
+function addPair(en='', zh='', hint=''){
+  const list = document.getElementById('pairs-list');
+  const count = list.children.length+1;
+  const id = 'pair-'+Date.now()+'-'+count;
+  const div = document.createElement('div');
+  div.className = 'pair-row';
+  div.id = id;
+  div.innerHTML = `
+    <input class="pair-input" type="text" placeholder="英文" value="${escHtml(en)}" oninput="updatePreview()" maxlength="40">
+    <input class="pair-input" type="text" placeholder="中文" value="${escHtml(zh)}" oninput="updatePreview()" maxlength="20">
+    <input class="pair-input" type="text" placeholder="提示" value="${escHtml(hint)}" oninput="updatePreview()" maxlength="40">
+    <button class="del-btn" onclick="removePair('${id}')" title="刪除">✕</button>
+  `;
+  list.appendChild(div);
+  updatePairCount();
+  updatePreview();
+  // Auto-scroll to new row
+  div.scrollIntoView({behavior:'smooth',block:'nearest'});
+  div.querySelector('input').focus();
+
+  // Disable add button if at max
+  if(list.children.length >= 20) document.getElementById('add-pair-btn').disabled = true;
+}
+
+function removePair(id){
+  const el = document.getElementById(id);
+  if(el) el.remove();
+  updatePairCount();
+  updatePreview();
+  document.getElementById('add-pair-btn').disabled = false;
+}
+
+function updatePairCount(){
+  const n = document.getElementById('pairs-list').children.length;
+  document.getElementById('pair-count-label').textContent = `(${n} 個)`;
+}
+
+function getPairs(){
+  const rows = document.getElementById('pairs-list').children;
+  const items = [];
+  Array.from(rows).forEach(row=>{
+    const inputs = row.querySelectorAll('input');
+    const en = inputs[0].value.trim();
+    const zh = inputs[1].value.trim();
+    const hint = inputs[2].value.trim();
+    if(en && zh) items.push({en,zh,hint});
+  });
+  return items;
+}
+
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─── Preview ────────────────────────────────────────────────────────────────
+function updatePreview(){
+  const title = document.getElementById('f-title').value.trim() || '（尚未命名）';
+  const author = document.getElementById('f-author').value.trim();
+  const mode = document.getElementById('f-mode').value;
+  const diff = document.getElementById('f-difficulty').value;
+  const items = getPairs();
+
+  document.getElementById('prev-title').textContent = title;
+  document.getElementById('prev-meta').textContent = author ? `作者：${author}` : '';
+
+  const diffEl = document.getElementById('prev-diff');
+  diffEl.textContent = DIFF_LABEL[diff];
+  diffEl.className = 'diff-badge '+DIFF_CLASS[diff];
+  document.getElementById('prev-mode').textContent = MODE_LABEL[mode];
+  document.getElementById('prev-count').textContent = `${items.length} 個單字`;
+
+  document.getElementById('prev-words').innerHTML = items.length===0
+    ? '<div style="color:var(--muted);font-size:13px;padding:12px 0">還沒有單字，請在左側新增</div>'
+    : items.map(it=>`<div class="preview-word"><span class="preview-en">${escHtml(it.en)}</span><span class="preview-zh">${escHtml(it.zh)}</span></div>`).join('');
+}
+
+// ─── Validation ─────────────────────────────────────────────────────────────
+function validate(){
+  let ok = true;
+  const title = document.getElementById('f-title').value.trim();
+  const items = getPairs();
+
+  const errTitle = document.getElementById('err-title');
+  const titleInput = document.getElementById('f-title');
+  if(!title){
+    errTitle.style.display='block'; titleInput.classList.add('input-error'); ok=false;
+  } else {
+    errTitle.style.display='none'; titleInput.classList.remove('input-error');
+  }
+
+  const errPairs = document.getElementById('err-pairs');
+  if(items.length<4){
+    errPairs.style.display='block'; ok=false;
+  } else {
+    errPairs.style.display='none';
+  }
+
+  return ok;
+}
+
+// ─── Build level object ──────────────────────────────────────────────────────
+function buildLevel(id){
+  return {
+    id: id || genId(),
+    v: 1,
+    title: document.getElementById('f-title').value.trim(),
+    description: document.getElementById('f-desc').value.trim(),
+    author: document.getElementById('f-author').value.trim() || '匿名',
+    mode: document.getElementById('f-mode').value,
+    difficulty: parseInt(document.getElementById('f-difficulty').value),
+    items: getPairs(),
+    createdAt: new Date().toISOString()
+  };
+}
+
+// ─── Save ────────────────────────────────────────────────────────────────────
+function saveLevel(){
+  if(!validate()) return;
+  const id = savedLevelId || genId();
+  savedLevelId = id;
+  const level = buildLevel(id);
+
+  let levels = [];
+  try{ levels = JSON.parse(localStorage.getItem('eng_game_my_levels')||'[]'); }catch(e){}
+  const idx = levels.findIndex(l=>l.id===id);
+  if(idx>=0) levels[idx]=level; else levels.push(level);
+  localStorage.setItem('eng_game_my_levels', JSON.stringify(levels));
+
+  showToast('✅ 關卡已儲存！');
+  document.getElementById('play-btn').style.display='inline-block';
+  document.getElementById('share-btn').style.display='inline-block';
+}
+
+// ─── Play ────────────────────────────────────────────────────────────────────
+function playLevel(){
+  if(!validate()) return;
+  if(!savedLevelId){ saveLevel(); }
+  location.href = `game-play.html?local=${savedLevelId}`;
+}
+
+// ─── Share ───────────────────────────────────────────────────────────────────
+let shareUrl = '';
+
+function openShare(){
+  if(!validate()) return;
+  if(!savedLevelId){ saveLevel(); }
+  const level = buildLevel(savedLevelId);
+  const encoded = btoa(encodeURIComponent(JSON.stringify(level)));
+  shareUrl = `${location.origin}/game-play#s=${encoded}`;
+  document.getElementById('share-url-text').textContent = shareUrl;
+  document.getElementById('share-modal').classList.add('open');
+}
+
+function closeShare(e){
+  if(!e || e.target===document.getElementById('share-modal'))
+    document.getElementById('share-modal').classList.remove('open');
+}
+
+function copyShareUrl(){
+  navigator.clipboard.writeText(shareUrl).then(()=>{
+    showToast('✅ 連結已複製到剪貼板！');
+    closeShare();
+  }).catch(()=>{ prompt('請手動複製：', shareUrl); });
+}
+
+// ─── Clear ───────────────────────────────────────────────────────────────────
+function clearForm(){
+  if(!confirm('確定要清除所有內容嗎？')) return;
+  document.getElementById('f-title').value='';
+  document.getElementById('f-desc').value='';
+  document.getElementById('f-author').value='';
+  document.getElementById('f-mode').value='matching';
+  document.getElementById('f-difficulty').value='2';
+  document.getElementById('pairs-list').innerHTML='';
+  savedLevelId=null;
+  document.getElementById('play-btn').style.display='none';
+  document.getElementById('share-btn').style.display='none';
+  updatePairCount();
+  updatePreview();
+  // Add 4 empty rows to start
+  for(let i=0;i<4;i++) addPair();
+}
+
+// ─── Load existing level for editing ─────────────────────────────────────────
+function loadForEdit(id){
+  let levels=[];
+  try{ levels=JSON.parse(localStorage.getItem('eng_game_my_levels')||'[]'); }catch(e){}
+  const level = levels.find(l=>l.id===id);
+  if(!level) return;
+  savedLevelId = id;
+  document.getElementById('f-title').value = level.title||'';
+  document.getElementById('f-desc').value = level.description||'';
+  document.getElementById('f-author').value = level.author==='匿名'?'':level.author||'';
+  document.getElementById('f-mode').value = level.mode||'matching';
+  document.getElementById('f-difficulty').value = String(level.difficulty||2);
+  document.getElementById('pairs-list').innerHTML='';
+  (level.items||[]).forEach(it=>addPair(it.en,it.zh,it.hint||''));
+  document.getElementById('play-btn').style.display='inline-block';
+  document.getElementById('share-btn').style.display='inline-block';
+  updatePreview();
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+function init(){
+  const params = new URLSearchParams(location.search);
+  const editId = params.get('edit');
+  if(editId){
+    loadForEdit(editId);
+  } else {
+    // Start with 4 empty pairs
+    for(let i=0;i<4;i++) addPair();
+  }
+  updatePreview();
+}
+
+init();
+</script>
+</body>
+</html>

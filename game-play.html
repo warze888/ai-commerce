@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英語冒險王 · 遊戲中</title>
+  <style>
+    :root{--bg:#0f1115;--card:#1e1b3a;--muted:#9ba3b4;--text:#f5f7fb;--line:#3d3580;--accent:#6c63ff;--coral:#ff6b6b;--gold:#ffd700;--green:#4ade80;--orange:#fb923c}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;background:linear-gradient(135deg,#0f1115,#1a1040);min-height:100vh;color:var(--text)}
+    a{text-decoration:none;color:inherit}
+    .nav{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid #252b36;background:rgba(15,17,21,.9);backdrop-filter:blur(10px)}
+    .brand{font-weight:800;font-size:15px}
+    .btn{display:inline-block;padding:10px 22px;border:none;border-radius:999px;font-weight:700;cursor:pointer;font-size:14px;transition:transform .15s,box-shadow .15s;font-family:inherit}
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-outline{background:transparent;color:var(--text);border:1px solid var(--line)}
+    .btn-green{background:var(--green);color:#111}
+    .btn-coral{background:var(--coral);color:#fff}
+    .wrap{max-width:860px;margin:0 auto;padding:32px 24px}
+
+    /* Loading / error */
+    #screen-loading{text-align:center;padding:80px 24px}
+    #screen-error{text-align:center;padding:80px 24px;color:var(--coral)}
+
+    /* Countdown */
+    #screen-countdown{text-align:center;padding:80px 24px}
+    .countdown-num{font-size:120px;font-weight:900;color:var(--accent);animation:pop .4s ease}
+    @keyframes pop{0%{transform:scale(1.4);opacity:.6}100%{transform:scale(1);opacity:1}}
+    .level-info{margin-bottom:32px}
+    .level-info h2{font-size:28px;margin:0 0 8px}
+    .level-info p{color:var(--muted);margin:0}
+
+    /* HUD */
+    .hud{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:14px 20px;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+    .hud-item{text-align:center}
+    .hud-label{font-size:11px;color:var(--muted);margin-bottom:2px}
+    .hud-val{font-size:20px;font-weight:800}
+    .hearts{display:flex;gap:4px;font-size:20px}
+
+    /* ===== MATCHING MODE ===== */
+    #screen-matching{}
+    .match-grid{display:grid;gap:12px}
+    .match-card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:20px 12px;text-align:center;cursor:pointer;min-height:70px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;transition:all .2s;user-select:none;-webkit-tap-highlight-color:transparent;perspective:600px}
+    .match-card.face-down{background:#252b36;color:transparent;border-color:#3a404d}
+    .match-card.face-down::after{content:'?';color:var(--muted);position:absolute;font-size:24px}
+    .match-card{position:relative}
+    .match-card.selected{border-color:var(--accent);box-shadow:0 0 0 2px rgba(108,99,255,.5);background:#2a2760}
+    .match-card.matched{border-color:var(--green);background:rgba(74,222,128,.12);cursor:default;color:var(--green)}
+    .match-card.wrong{border-color:var(--coral);background:rgba(255,107,107,.12);animation:shake .3s}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+    /* ===== SPELLING MODE ===== */
+    #screen-spelling{}
+    .spell-prompt{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;text-align:center;margin-bottom:24px}
+    .spell-zh{font-size:36px;font-weight:800;margin-bottom:8px}
+    .spell-hint{font-size:14px;color:var(--muted);margin-bottom:0}
+    .spell-answer{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px;min-height:52px;align-items:center}
+    .spell-slot{width:42px;height:50px;border-radius:10px;border:2px solid var(--line);background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;cursor:pointer;transition:all .2s;text-transform:uppercase}
+    .spell-slot:hover{border-color:var(--accent)}
+    .spell-slot.filled{border-color:var(--accent);background:rgba(108,99,255,.2)}
+    .spell-slot.correct{border-color:var(--green);background:rgba(74,222,128,.15);color:var(--green)}
+    .spell-slot.wrong-slot{border-color:var(--coral);background:rgba(255,107,107,.12);color:var(--coral);animation:shake .3s}
+    .spell-tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+    .spell-tile{width:42px;height:50px;border-radius:10px;background:rgba(108,99,255,.2);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;cursor:pointer;transition:all .2s;text-transform:uppercase;user-select:none}
+    .spell-tile:hover{transform:scale(1.08);background:rgba(108,99,255,.4)}
+    .spell-tile.used{opacity:.25;cursor:default;transform:none}
+    .spell-actions{display:flex;gap:10px;justify-content:center}
+    .progress-bar{background:rgba(255,255,255,.08);border-radius:999px;height:8px;margin-bottom:20px;overflow:hidden}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--coral));border-radius:999px;transition:width .4s}
+
+    /* ===== QUIZ MODE ===== */
+    #screen-quiz{}
+    .quiz-prompt{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px;text-align:center;margin-bottom:24px}
+    .quiz-en{font-size:42px;font-weight:900;letter-spacing:.02em;margin-bottom:8px}
+    .quiz-subtext{font-size:14px;color:var(--muted)}
+    .quiz-timer-bar{background:rgba(255,255,255,.08);border-radius:999px;height:6px;margin-top:16px;overflow:hidden}
+    .quiz-timer-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--gold),var(--coral));border-radius:999px;transition:width .1s linear}
+    .quiz-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+    .quiz-choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 20px;font-size:16px;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;font-family:inherit}
+    .quiz-choice:hover{border-color:var(--accent);background:#2a2760}
+    .quiz-choice.correct{border-color:var(--green);background:rgba(74,222,128,.15);color:var(--green)}
+    .quiz-choice.wrong{border-color:var(--coral);background:rgba(255,107,107,.12);color:var(--coral)}
+    .quiz-choice.disabled{pointer-events:none;opacity:.6}
+
+    /* ===== RESULTS ===== */
+    #screen-results{text-align:center;padding:40px 0}
+    .result-stars{display:flex;gap:12px;justify-content:center;margin:20px 0;font-size:64px}
+    .result-star{transition:transform .3s;transform:scale(0)}
+    .result-star.show{transform:scale(1)}
+    .result-star.lit{filter:drop-shadow(0 0 12px var(--gold))}
+    .score-display{font-size:72px;font-weight:900;color:var(--accent);margin:16px 0}
+    .score-label{font-size:16px;color:var(--muted)}
+    .result-detail{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;margin:24px 0;text-align:left}
+    .detail-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+    .detail-row:last-child{border-bottom:none}
+    .result-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+
+    /* Feedback flash */
+    .feedback{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;pointer-events:none;z-index:999;animation:feedbk .6s ease forwards}
+    @keyframes feedbk{0%{opacity:1;transform:translate(-50%,-50%) scale(.8)}50%{opacity:1;transform:translate(-50%,-60%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+
+    .hidden{display:none!important}
+    @media(max-width:600px){
+      .quiz-choices{grid-template-columns:1fr}
+      .quiz-en{font-size:32px}
+      .spell-zh{font-size:28px}
+    }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <div class="brand">英語冒險王</div>
+  <div style="display:flex;gap:10px">
+    <a class="btn btn-outline" href="game.html" style="font-size:13px;padding:8px 14px">← 返回大廳</a>
+  </div>
+</nav>
+
+<!-- SCREENS -->
+<div class="wrap">
+
+<div id="screen-loading">
+  <div style="font-size:48px;margin-bottom:16px">⏳</div>
+  <div style="color:var(--muted)">載入關卡中…</div>
+</div>
+
+<div id="screen-error" class="hidden">
+  <div style="font-size:48px;margin-bottom:16px">😢</div>
+  <h2>找不到關卡</h2>
+  <p id="error-msg" style="color:var(--muted)">關卡資料有誤或已失效。</p>
+  <a class="btn btn-primary" href="game.html">回到大廳</a>
+</div>
+
+<div id="screen-countdown" class="hidden">
+  <div class="level-info">
+    <h2 id="cd-title"></h2>
+    <p id="cd-desc"></p>
+  </div>
+  <div class="countdown-num" id="cd-num">3</div>
+</div>
+
+<!-- MATCHING -->
+<div id="screen-matching" class="hidden">
+  <div class="hud">
+    <div class="hud-item"><div class="hud-label">關卡</div><div class="hud-val" id="m-title" style="font-size:14px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div></div>
+    <div class="hud-item"><div class="hud-label">配對</div><div class="hud-val"><span id="m-matched">0</span>/<span id="m-total">0</span></div></div>
+    <div class="hud-item"><div class="hud-label">錯誤</div><div class="hud-val" id="m-wrong" style="color:var(--coral)">0</div></div>
+    <div class="hud-item"><div class="hud-label">時間</div><div class="hud-val" id="m-time">0s</div></div>
+  </div>
+  <div class="match-grid" id="match-grid"></div>
+</div>
+
+<!-- SPELLING -->
+<div id="screen-spelling" class="hidden">
+  <div class="hud">
+    <div class="hud-item"><div class="hud-label">第</div><div class="hud-val"><span id="sp-cur">1</span>/<span id="sp-total">10</span></div></div>
+    <div class="hud-item"><div class="hud-label">分數</div><div class="hud-val" id="sp-score">0</div></div>
+    <div class="hud-item"><div class="hud-label">生命</div><div class="hearts" id="sp-hearts">❤️❤️❤️</div></div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="sp-progress" style="width:0%"></div></div>
+  <div class="spell-prompt">
+    <div class="spell-zh" id="sp-zh"></div>
+    <div class="spell-hint" id="sp-hint"></div>
+  </div>
+  <div class="spell-answer" id="sp-answer"></div>
+  <div class="spell-tiles" id="sp-tiles"></div>
+  <div class="spell-actions">
+    <button class="btn btn-outline" id="sp-clear-btn" onclick="spellClear()">清除</button>
+    <button class="btn btn-primary" id="sp-check-btn" onclick="spellCheck()">確認 ✓</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="hidden">
+  <div class="hud">
+    <div class="hud-item"><div class="hud-label">第</div><div class="hud-val"><span id="q-cur">1</span>/<span id="q-total">10</span></div></div>
+    <div class="hud-item"><div class="hud-label">分數</div><div class="hud-val" id="q-score">0</div></div>
+    <div class="hud-item"><div class="hud-label">連續答對</div><div class="hud-val" id="q-streak" style="color:var(--gold)">0 🔥</div></div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="q-progress" style="width:0%"></div></div>
+  <div class="quiz-prompt">
+    <div class="quiz-en" id="q-word"></div>
+    <div class="quiz-subtext">選出正確的中文意思</div>
+    <div class="quiz-timer-bar"><div class="quiz-timer-fill" id="q-timer-fill" style="width:100%"></div></div>
+  </div>
+  <div class="quiz-choices" id="q-choices"></div>
+</div>
+
+<!-- RESULTS -->
+<div id="screen-results" class="hidden">
+  <div style="font-size:20px;color:var(--muted);margin-bottom:8px">遊戲結束！</div>
+  <h2 id="res-title" style="font-size:28px;margin:0 0 4px"></h2>
+  <div class="result-stars">
+    <span class="result-star" id="star1">⭐</span>
+    <span class="result-star" id="star2">⭐</span>
+    <span class="result-star" id="star3">⭐</span>
+  </div>
+  <div class="score-display" id="res-score">0</div>
+  <div class="score-label">分</div>
+  <div class="result-detail">
+    <div class="detail-row"><span>關卡名稱</span><span id="res-level-name" style="font-weight:700"></span></div>
+    <div class="detail-row"><span>遊戲模式</span><span id="res-mode"></span></div>
+    <div class="detail-row"><span>正確數</span><span id="res-correct" style="color:var(--green)"></span></div>
+    <div class="detail-row"><span>最高紀錄</span><span id="res-best" style="color:var(--gold)"></span></div>
+  </div>
+  <div class="result-actions">
+    <button class="btn btn-primary" onclick="restartGame()">再玩一次 🔄</button>
+    <a class="btn btn-outline" href="game.html">回到大廳</a>
+    <button class="btn btn-outline" id="res-share-btn" onclick="shareCurrentLevel()" style="display:none">分享關卡 🔗</button>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ─── Builtin levels (same as game.html) ───────────────────────────────────
+const BUILTIN_LEVELS = [
+  {id:'builtin-1',v:1,title:'動物大集合',description:'學習常見動物的英文名稱',author:'系統',mode:'matching',difficulty:1,items:[{en:'cat',zh:'貓'},{en:'dog',zh:'狗'},{en:'bird',zh:'鳥'},{en:'fish',zh:'魚'},{en:'horse',zh:'馬'},{en:'rabbit',zh:'兔子'},{en:'elephant',zh:'大象'},{en:'tiger',zh:'老虎'}]},
+  {id:'builtin-2',v:1,title:'學校用品',description:'認識教室裡的各種物品',author:'系統',mode:'quiz',difficulty:1,items:[{en:'pencil',zh:'鉛筆'},{en:'eraser',zh:'橡皮擦'},{en:'ruler',zh:'尺'},{en:'book',zh:'書'},{en:'bag',zh:'書包'},{en:'desk',zh:'桌子'},{en:'chair',zh:'椅子'},{en:'board',zh:'黑板'}]},
+  {id:'builtin-3',v:1,title:'美食大滿足',description:'學習各種食物和飲料的英文',author:'系統',mode:'spelling',difficulty:2,items:[{en:'apple',zh:'蘋果'},{en:'bread',zh:'麵包'},{en:'milk',zh:'牛奶'},{en:'egg',zh:'雞蛋'},{en:'rice',zh:'米飯'},{en:'juice',zh:'果汁'},{en:'cake',zh:'蛋糕'},{en:'water',zh:'水'},{en:'soup',zh:'湯'},{en:'pizza',zh:'披薩'}]},
+  {id:'builtin-4',v:1,title:'認識身體',description:'學習身體各部位的英文名稱',author:'系統',mode:'quiz',difficulty:2,items:[{en:'head',zh:'頭'},{en:'eye',zh:'眼睛'},{en:'nose',zh:'鼻子'},{en:'mouth',zh:'嘴巴'},{en:'ear',zh:'耳朵'},{en:'hand',zh:'手'},{en:'foot',zh:'腳'},{en:'arm',zh:'手臂'},{en:'leg',zh:'腿'},{en:'back',zh:'背部'}]},
+  {id:'builtin-5',v:1,title:'今天天氣如何',description:'學習天氣相關的英文單字',author:'系統',mode:'matching',difficulty:2,items:[{en:'sunny',zh:'晴天'},{en:'rainy',zh:'下雨'},{en:'cloudy',zh:'多雲'},{en:'windy',zh:'颳風'},{en:'snowy',zh:'下雪'},{en:'hot',zh:'炎熱'},{en:'cold',zh:'寒冷'},{en:'foggy',zh:'有霧'}]},
+  {id:'builtin-6',v:1,title:'動作動詞挑戰',description:'學習常用動作動詞',author:'系統',mode:'spelling',difficulty:3,items:[{en:'run',zh:'跑步'},{en:'jump',zh:'跳躍'},{en:'swim',zh:'游泳'},{en:'read',zh:'閱讀'},{en:'write',zh:'寫字'},{en:'sing',zh:'唱歌'},{en:'dance',zh:'跳舞'},{en:'cook',zh:'烹飪'},{en:'draw',zh:'畫畫'},{en:'sleep',zh:'睡覺'},{en:'laugh',zh:'笑'},{en:'think',zh:'思考'}]}
+];
+
+const MODE_LABEL = {matching:'🃏 配對遊戲',spelling:'🔡 拼字挑戰',quiz:'❓ 選擇題測驗'};
+let currentLevel = null;
+let gameState = {};
+
+// ─── Screen helpers ────────────────────────────────────────────────────────
+function showScreen(id){
+  ['loading','error','countdown','matching','spelling','quiz','results'].forEach(s=>{
+    document.getElementById('screen-'+s).classList.toggle('hidden', s!==id);
+  });
+}
+
+function showFeedback(emoji){
+  const el = document.createElement('div');
+  el.className='feedback';
+  el.textContent=emoji;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 700);
+}
+
+// ─── Load level ────────────────────────────────────────────────────────────
+function loadLevel(){
+  const params = new URLSearchParams(location.search);
+  const hash = location.hash.slice(1);
+  const hashParams = new URLSearchParams(hash);
+
+  // 1. Shared URL (hash)
+  const shared = hashParams.get('s');
+  if(shared){
+    try{
+      const level = JSON.parse(decodeURIComponent(atob(shared)));
+      // Auto-save to saved levels if new
+      saveSharedLevel(level);
+      return level;
+    }catch(e){}
+  }
+
+  // 2. Builtin level
+  const builtinId = params.get('id');
+  if(builtinId){
+    return BUILTIN_LEVELS.find(l=>l.id===builtinId)||null;
+  }
+
+  // 3. Local (user-created or saved)
+  const localId = params.get('local');
+  if(localId){
+    const my = JSON.parse(localStorage.getItem('eng_game_my_levels')||'[]');
+    const sv = JSON.parse(localStorage.getItem('eng_game_saved_levels')||'[]');
+    return [...my,...sv].find(l=>l.id===localId)||null;
+  }
+
+  return null;
+}
+
+function saveSharedLevel(level){
+  try{
+    const saved = JSON.parse(localStorage.getItem('eng_game_saved_levels')||'[]');
+    if(!saved.find(l=>l.id===level.id)){
+      saved.push(level);
+      localStorage.setItem('eng_game_saved_levels', JSON.stringify(saved));
+    }
+  }catch(e){}
+}
+
+// ─── Progress tracking ─────────────────────────────────────────────────────
+function getProgress(){
+  try{return JSON.parse(localStorage.getItem('eng_game_progress')||'{}')}catch(e){return {}}
+}
+function saveProgress(levelId, stars, score){
+  const p = getProgress();
+  const prev = p[levelId]||{stars:0,bestScore:0,plays:0};
+  p[levelId] = {stars:Math.max(prev.stars,stars), bestScore:Math.max(prev.bestScore,score), plays:(prev.plays||0)+1};
+  localStorage.setItem('eng_game_progress',JSON.stringify(p));
+}
+
+// ─── Countdown ─────────────────────────────────────────────────────────────
+function startCountdown(level, cb){
+  showScreen('countdown');
+  document.getElementById('cd-title').textContent = level.title;
+  document.getElementById('cd-desc').textContent = `${MODE_LABEL[level.mode]} · ${level.items.length} 個單字`;
+  let n=3;
+  const el=document.getElementById('cd-num');
+  el.textContent=n;
+  const t=setInterval(()=>{
+    n--;
+    if(n<=0){clearInterval(t); cb(); return;}
+    el.textContent=n;
+    el.style.animation='none'; void el.offsetWidth; el.style.animation='pop .4s ease';
+  },900);
+}
+
+// ─── MATCHING GAME ─────────────────────────────────────────────────────────
+function shuffle(arr){return arr.slice().sort(()=>Math.random()-.5)}
+
+function startMatching(level){
+  showScreen('matching');
+  document.getElementById('m-title').textContent = level.title;
+
+  // Use up to 8 pairs
+  const pairs = shuffle(level.items).slice(0,8);
+  const cards = [];
+  pairs.forEach((item,i)=>{
+    cards.push({id:'en-'+i, type:'en', text:item.en, pairId:i});
+    cards.push({id:'zh-'+i, type:'zh', text:item.zh, pairId:i});
+  });
+  const shuffled = shuffle(cards);
+
+  document.getElementById('m-total').textContent = pairs.length;
+  document.getElementById('m-matched').textContent = '0';
+  document.getElementById('m-wrong').textContent = '0';
+
+  gameState = {
+    matched:0, total:pairs.length, wrong:0,
+    selected:null, locked:false,
+    startTime:Date.now(), timerInterval:null
+  };
+
+  // Timer
+  const timeEl = document.getElementById('m-time');
+  gameState.timerInterval = setInterval(()=>{
+    timeEl.textContent = Math.floor((Date.now()-gameState.startTime)/1000)+'s';
+  },500);
+
+  // Determine columns based on word length
+  const cols = pairs.length <= 4 ? 4 : (window.innerWidth < 600 ? 3 : 4);
+  const grid = document.getElementById('match-grid');
+  grid.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  grid.innerHTML = shuffled.map(c=>`
+    <div class="match-card" id="mc-${c.id}" data-id="${c.id}" data-pair="${c.pairId}" onclick="matchClick('${c.id}','${c.pairId}')">
+      ${c.text}
+    </div>`).join('');
+}
+
+function matchClick(id, pairId){
+  if(gameState.locked) return;
+  const el = document.getElementById('mc-'+id);
+  if(!el || el.classList.contains('matched') || el.classList.contains('selected')) return;
+
+  el.classList.add('selected');
+
+  if(!gameState.selected){
+    gameState.selected = {id,pairId};
+    return;
+  }
+
+  const prev = gameState.selected;
+  gameState.selected = null;
+  gameState.locked = true;
+
+  const prevEl = document.getElementById('mc-'+prev.id);
+
+  if(prev.pairId === pairId && prev.id !== id){
+    // Match!
+    setTimeout(()=>{
+      el.classList.remove('selected'); el.classList.add('matched');
+      prevEl.classList.remove('selected'); prevEl.classList.add('matched');
+      gameState.matched++;
+      document.getElementById('m-matched').textContent = gameState.matched;
+      gameState.locked = false;
+      showFeedback('✨');
+      if(gameState.matched >= gameState.total) finishMatching();
+    },200);
+  } else {
+    // Wrong
+    gameState.wrong++;
+    document.getElementById('m-wrong').textContent = gameState.wrong;
+    el.classList.add('wrong'); prevEl.classList.add('wrong');
+    setTimeout(()=>{
+      el.classList.remove('selected','wrong');
+      prevEl.classList.remove('selected','wrong');
+      gameState.locked = false;
+    },600);
+  }
+}
+
+function finishMatching(){
+  clearInterval(gameState.timerInterval);
+  const elapsed = Math.floor((Date.now()-gameState.startTime)/1000);
+  const maxScore = 500;
+  const score = Math.max(0, maxScore - elapsed*3 - gameState.wrong*15);
+  setTimeout(()=>showResults(currentLevel, score, gameState.total, gameState.total, elapsed), 400);
+}
+
+// ─── SPELLING GAME ─────────────────────────────────────────────────────────
+function startSpelling(level){
+  showScreen('spelling');
+  const items = shuffle(level.items);
+  gameState = {items, cur:0, score:0, hearts:3, answer:[], tiles:[], wrongAttempts:0};
+  document.getElementById('sp-total').textContent = items.length;
+  spellRenderQuestion();
+}
+
+function spellRenderQuestion(){
+  const {items, cur, hearts, score} = gameState;
+  if(cur >= items.length){ finishSpelling(); return; }
+
+  const item = items[cur];
+  const word = item.en.toLowerCase();
+  // Scramble letters
+  const letters = shuffle(word.split(''));
+
+  gameState.answer = new Array(word.length).fill(null);
+  gameState.tiles = letters.map((l,i)=>({letter:l, idx:i, used:false}));
+  gameState.wrongAttempts = 0;
+
+  document.getElementById('sp-cur').textContent = cur+1;
+  document.getElementById('sp-score').textContent = score;
+  document.getElementById('sp-hearts').textContent = '❤️'.repeat(hearts)+'🖤'.repeat(3-hearts);
+  document.getElementById('sp-progress').style.width = `${(cur/items.length)*100}%`;
+  document.getElementById('sp-zh').textContent = item.zh;
+  document.getElementById('sp-hint').textContent = item.hint ? `提示：${item.hint}` : '';
+
+  spellRenderAnswer();
+  spellRenderTiles();
+}
+
+function spellRenderAnswer(){
+  const {answer} = gameState;
+  document.getElementById('sp-answer').innerHTML = answer.map((l,i)=>`
+    <div class="spell-slot ${l?'filled':''}" id="sa-${i}" onclick="spellRemoveLetter(${i})">
+      ${l||''}
+    </div>`).join('');
+}
+
+function spellRenderTiles(){
+  const {tiles} = gameState;
+  document.getElementById('sp-tiles').innerHTML = tiles.map((t,i)=>`
+    <div class="spell-tile ${t.used?'used':''}" id="st-${i}" onclick="spellAddLetter(${i})">
+      ${t.letter.toUpperCase()}
+    </div>`).join('');
+}
+
+function spellAddLetter(tileIdx){
+  const tile = gameState.tiles[tileIdx];
+  if(tile.used) return;
+  const slot = gameState.answer.indexOf(null);
+  if(slot===-1) return;
+  gameState.answer[slot] = {letter:tile.letter, tileIdx};
+  tile.used = true;
+  spellRenderAnswer();
+  spellRenderTiles();
+}
+
+function spellRemoveLetter(slotIdx){
+  const entry = gameState.answer[slotIdx];
+  if(!entry) return;
+  gameState.tiles[entry.tileIdx].used = false;
+  gameState.answer[slotIdx] = null;
+  spellRenderAnswer();
+  spellRenderTiles();
+}
+
+function spellClear(){
+  gameState.tiles.forEach(t=>t.used=false);
+  gameState.answer = new Array(gameState.answer.length).fill(null);
+  spellRenderAnswer();
+  spellRenderTiles();
+}
+
+function spellCheck(){
+  const typed = gameState.answer.map(a=>a?a.letter:'').join('');
+  const target = gameState.items[gameState.cur].en.toLowerCase();
+  if(typed.length < target.length){
+    // Shake empty slots
+    const slots = document.querySelectorAll('.spell-slot');
+    slots.forEach(s=>{s.classList.add('wrong-slot');setTimeout(()=>s.classList.remove('wrong-slot'),400);});
+    return;
+  }
+  if(typed === target){
+    // Correct!
+    const pts = Math.max(0, 100 - gameState.wrongAttempts*15);
+    gameState.score += pts;
+    showFeedback('🎉');
+    const slots = document.querySelectorAll('.spell-slot');
+    slots.forEach(s=>s.classList.add('correct'));
+    setTimeout(()=>{gameState.cur++; spellRenderQuestion();}, 700);
+  } else {
+    // Wrong
+    gameState.wrongAttempts++;
+    gameState.hearts--;
+    document.getElementById('sp-hearts').textContent = '❤️'.repeat(gameState.hearts)+'🖤'.repeat(3-gameState.hearts);
+    showFeedback('❌');
+    const slots = document.querySelectorAll('.spell-slot');
+    slots.forEach(s=>{s.classList.add('wrong-slot');setTimeout(()=>s.classList.remove('wrong-slot'),400);});
+    if(gameState.hearts<=0){
+      setTimeout(()=>{gameState.cur++; gameState.hearts=3; spellRenderQuestion();},700);
+    } else {
+      spellClear();
+    }
+  }
+}
+
+function finishSpelling(){
+  const correct = gameState.items.filter((_,i)=> true).length; // all attempted
+  showResults(currentLevel, gameState.score, gameState.items.length, gameState.items.length);
+}
+
+// ─── QUIZ GAME ─────────────────────────────────────────────────────────────
+let quizTimer = null;
+
+function startQuiz(level){
+  showScreen('quiz');
+  const items = shuffle(level.items);
+  gameState = {items, cur:0, score:0, streak:0, correct:0, timerStart:0, timerInterval:null};
+  document.getElementById('q-total').textContent = items.length;
+  quizRenderQuestion();
+}
+
+function quizRenderQuestion(){
+  if(quizTimer){clearInterval(quizTimer); quizTimer=null;}
+  const {items, cur, score, streak} = gameState;
+  if(cur >= items.length){ finishQuiz(); return; }
+
+  const item = items[cur];
+  document.getElementById('q-cur').textContent = cur+1;
+  document.getElementById('q-score').textContent = score;
+  document.getElementById('q-streak').textContent = streak+' 🔥';
+  document.getElementById('q-progress').style.width = `${(cur/items.length)*100}%`;
+  document.getElementById('q-word').textContent = item.en.toUpperCase();
+
+  // Build 3 wrong choices + 1 correct
+  const others = shuffle(items.filter((_,i)=>i!==cur)).slice(0,3);
+  const choices = shuffle([item, ...others]);
+  document.getElementById('q-choices').innerHTML = choices.map((c,i)=>`
+    <button class="quiz-choice" onclick="quizAnswer('${c.zh}','${item.zh}',this)">
+      ${c.zh}
+    </button>`).join('');
+
+  // Timer
+  const TIMER = 10000;
+  gameState.timerStart = Date.now();
+  const timerFill = document.getElementById('q-timer-fill');
+  timerFill.style.transition='none'; timerFill.style.width='100%';
+  void timerFill.offsetWidth;
+  timerFill.style.transition=`width ${TIMER}ms linear`; timerFill.style.width='0%';
+
+  quizTimer = setTimeout(()=>{
+    // Time's up — auto-wrong
+    gameState.streak = 0;
+    document.querySelectorAll('.quiz-choice').forEach(b=>{
+      b.classList.add('disabled');
+      if(b.textContent.trim()===item.zh) b.classList.add('correct');
+    });
+    showFeedback('⏰');
+    setTimeout(()=>{gameState.cur++; quizRenderQuestion();}, 1200);
+  }, TIMER);
+}
+
+function quizAnswer(chosen, correct, btn){
+  if(quizTimer){clearInterval(quizTimer); quizTimer=null;}
+  clearInterval(quizTimer);
+  document.querySelectorAll('.quiz-choice').forEach(b=>b.classList.add('disabled'));
+
+  const elapsed = (Date.now()-gameState.timerStart)/1000;
+  if(chosen===correct){
+    btn.classList.add('correct');
+    const mult = elapsed<4 ? 1.5 : elapsed<7 ? 1.2 : 1.0;
+    const pts = Math.round(100*mult);
+    gameState.score += pts;
+    gameState.streak++;
+    gameState.correct++;
+    showFeedback('✅');
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.quiz-choice').forEach(b=>{
+      if(b.textContent.trim()===correct) b.classList.add('correct');
+    });
+    gameState.streak=0;
+    showFeedback('❌');
+  }
+  document.getElementById('q-streak').textContent = gameState.streak+' 🔥';
+  setTimeout(()=>{gameState.cur++; quizRenderQuestion();}, 1000);
+}
+
+function finishQuiz(){
+  showResults(currentLevel, gameState.score, gameState.items.length, gameState.correct);
+}
+
+// ─── RESULTS ───────────────────────────────────────────────────────────────
+function showResults(level, score, total, correct, extra){
+  const maxScore = level.mode==='matching' ? 500 : total*100;
+  const pct = score/Math.max(maxScore,1);
+  const stars = pct>=.85 ? 3 : pct>=.60 ? 2 : pct>=.35 ? 1 : 0;
+
+  saveProgress(level.id, stars, score);
+
+  const prev = getProgress()[level.id];
+  const best = prev ? prev.bestScore : score;
+
+  showScreen('results');
+  document.getElementById('res-title').textContent = stars===3 ? '太棒了！滿分！🎊' : stars===2 ? '做得很好！👍' : stars===1 ? '繼續加油！💪' : '再試一次！🔄';
+  document.getElementById('res-level-name').textContent = level.title;
+  document.getElementById('res-mode').textContent = MODE_LABEL[level.mode]||level.mode;
+  document.getElementById('res-correct').textContent = `${correct} / ${total}`;
+  document.getElementById('res-best').textContent = best + ' 分';
+
+  // Animate score
+  const scoreEl = document.getElementById('res-score');
+  let n=0; const step=Math.ceil(score/40);
+  const t=setInterval(()=>{n=Math.min(n+step,score);scoreEl.textContent=n;if(n>=score)clearInterval(t);},30);
+
+  // Animate stars
+  ['star1','star2','star3'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    el.classList.remove('show','lit');
+    if(i<stars){
+      setTimeout(()=>{el.classList.add('show','lit');},300+i*200);
+    } else {
+      setTimeout(()=>{el.classList.add('show');},300+i*200);
+    }
+  });
+
+  // Show share if it's a user level
+  const isUser = !level.id.startsWith('builtin-');
+  document.getElementById('res-share-btn').style.display = isUser ? 'inline-block' : 'none';
+}
+
+function restartGame(){
+  if(!currentLevel) return;
+  startCountdown(currentLevel, ()=>launchMode(currentLevel));
+}
+
+function shareCurrentLevel(){
+  if(!currentLevel) return;
+  const encoded = btoa(encodeURIComponent(JSON.stringify(currentLevel)));
+  const url = `${location.origin}/game-play#s=${encoded}`;
+  navigator.clipboard.writeText(url).then(()=>{
+    alert('✅ 分享連結已複製！把連結傳給同學一起玩吧！');
+  }).catch(()=>{ prompt('複製以下連結：', url); });
+}
+
+// ─── Launch ─────────────────────────────────────────────────────────────────
+function launchMode(level){
+  if(level.mode==='matching') startMatching(level);
+  else if(level.mode==='spelling') startSpelling(level);
+  else startQuiz(level);
+}
+
+function init(){
+  showScreen('loading');
+  const level = loadLevel();
+  if(!level||!level.items||level.items.length<2){
+    showScreen('error');
+    document.getElementById('error-msg').textContent = '找不到關卡資料，請返回大廳重新選擇。';
+    return;
+  }
+  currentLevel = level;
+  document.title = `${level.title} · 英語冒險王`;
+  startCountdown(level, ()=>launchMode(level));
+}
+
+init();
+</script>
+</body>
+</html>
